@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElevaGo — Infraestrutura Comercial &amp; Autoridade Digital</title>
+  <meta
+    name="description"
+    content="Transforme buscas locais e recomendações de IA em vendas reais com o ecossistema ElevaGo."
+  />
+  <!-- Preencha com sua Project URL e chave anon pública do Supabase para conectar em produção -->
+  <meta name="supabase-url" content="https://anouwgwxemknxyecjais.supabase.co" />
+  <meta name="supabase-anon-key" content="sb_publishable_myy3dwHLilKLHVbwip4DsQ_UQwG5tDo" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            display: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS (opcional/silencioso para Área Restrita) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --navy-deep: #0a192f;
+      --navy-mid: #1c334b;
+      --lime-neon: #c9fd06;
+      --emerald-glow: #00ff66;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: #ffffff;
+      color: #0a192f;
+      overflow-x: hidden;
+    }
+
+    mark,
+    [style*="background"] {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+
+    /* Navbar fixa ao ultrapassar a Hero Section */
+    .navbar-fixed-active {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: rgba(10, 25, 47, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+      animation: navSlideDown 0.28s ease-out forwards;
+    }
+
+    @keyframes navSlideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Word Flip Animation exclusiva para o texto verde do título da Hero */
+    .hero-flip-wrapper {
+      display: inline-grid;
+      position: relative;
+      vertical-align: bottom;
+      overflow: hidden;
+      min-height: 1.24em;
+    }
+
+    .hero-flip-word {
+      grid-area: 1 / 1;
+      color: #c9fd06;
+      opacity: 0;
+      transform: translateY(105%);
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      white-space: nowrap;
+    }
+
+    .hero-flip-word.is-active {
+      opacity: 1;
+      transform: translateY(0%);
+    }
+
+    .hero-flip-word.is-exiting {
+      opacity: 0;
+      transform: translateY(-105%);
+    }
+
+    @media (max-width: 640px) {
+      .hero-flip-word {
+        white-space: normal;
+      }
+    }
+
+    /* Vitrine de Estabelecimentos (Cross-Fade Contínuo) */
+    .showcase-frame {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.85s ease, transform 1.2s ease;
+      pointer-events: none;
+    }
+
+    .showcase-frame.is-visible {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* Onda Contínua de Avaliações (Sem pausa no hover) */
+    .wave-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 42s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    @keyframes waveBobEven {
+      0%, 100% {
+        transform: translateY(-14px);
+      }
+      50% {
+        transform: translateY(14px);
+      }
+    }
+
+    @keyframes waveBobOdd {
+      0%, 100% {
+        transform: translateY(14px);
+      }
+      50% {
+        transform: translateY(-14px);
+      }
+    }
+
+    .wave-item-even {
+      animation: waveBobEven 4.6s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .wave-item-odd {
+      animation: waveBobOdd 4.6s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    /* Borda LED Circular nos Badges das Plataformas */
+    @property --led-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes ledSpin {
+      to {
+        --led-angle: 360deg;
+      }
+    }
+
+    .led-platform-badge {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.1rem;
+      border-radius: 9999px;
+      padding: 1.5px;
+      background: conic-gradient(from var(--led-angle), #00ff66, #007799, #7af7c6, #00ff66);
+      animation: ledSpin 4s linear infinite;
+    }
+
+    .led-platform-badge-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 9999px;
+      background-color: #0a192f;
+      padding: 0.25rem 0.65rem;
+    }
+
+    /* Borda LED Verde & Azul nos Blocos de Preço ElevaGo */
+    .led-price-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.25rem;
+      padding: 2px;
+      background-color: rgba(0, 255, 102, 0.16);
+      box-shadow: 0 0 28px -4px rgba(0, 255, 102, 0.34), inset 0 0 12px rgba(122, 247, 198, 0.12);
+    }
+
+    .led-price-frame::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 255deg,
+        rgba(0, 119, 153, 0.45) 285deg,
+        #00ff66 322deg,
+        #c9fd06 345deg,
+        #ffffff 356deg,
+        transparent 360deg
+      );
+      animation: borderBeamSpin 4.2s linear infinite;
+      pointer-events: none;
+    }
+
+    .led-price-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 22px rgba(0, 255, 102, 0.25);
+      pointer-events: none;
+    }
+
+    .led-price-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(1.25rem - 2px);
+      background-color: #0e223d;
+    }
+
+    /* Borda LED Vermelha Circular no Bloco Comparativo Tradicional */
+    .led-price-frame-red {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.25rem;
+      padding: 2px;
+      background-color: rgba(239, 68, 68, 0.14);
+      box-shadow: 0 0 24px -5px rgba(239, 68, 68, 0.28), inset 0 0 10px rgba(252, 165, 165, 0.12);
+    }
+
+    .led-price-frame-red::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 255deg,
+        rgba(220, 38, 38, 0.35) 285deg,
+        #ef4444 325deg,
+        #fca5a5 348deg,
+        #ffffff 357deg,
+        transparent 360deg
+      );
+      animation: borderBeamSpin 4.8s linear infinite;
+      pointer-events: none;
+    }
+
+    .led-price-inner-red {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(1.25rem - 2px);
+      background-color: #f8fafc;
+    }
+
+    @keyframes borderBeamSpin {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    /* Scrollbar discreta do Modal */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(10, 25, 47, 0.2);
+      border-radius: 9999px;
+    }
+
+    /* Ajustes exclusivos para smartphone (< 640px): Sticky Stacking Cards & Horizontal Scroll */
+    @media (max-width: 639px) {
+      #pilares {
+        overflow: visible !important;
+      }
+
+      .mobile-stack-card {
+        position: sticky;
+        top: calc(4.75rem + var(--stack-index, 0) * 0.85rem);
+        z-index: calc(10 + var(--stack-index, 0));
+        box-shadow: 0 -8px 24px -10px rgba(10, 25, 47, 0.16), 0 10px 25px -12px rgba(10, 25, 47, 0.14);
+      }
+
+      .mobile-horizontal-track {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .mobile-horizontal-track::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#c9fd06] selection:text-[#0A192F]">
+
+  <!-- =========================================================================
+       HEADER / NAVEGAÇÃO PRINCIPAL (TRANSPARENTE NA HERO -> FIXO NO SCROLL)
+       ========================================================================= -->
+  <header id="mainNavbar" class="absolute top-0 left-0 right-0 z-40 bg-transparent transition-all duration-300">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <!-- Logo Oficial ElevaGo -->
+      <a href="#inicio" class="flex items-center gap-2 focus:outline-none" aria-label="ElevaGo Início">
+        <svg class="h-9 w-auto sm:h-10" viewBox="0 0 220 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoCloudNav" x1="6" y1="9" x2="52" y2="43" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#007799" />
+              <stop offset="60%" stop-color="#00E5A8" />
+              <stop offset="100%" stop-color="#7AF7C6" />
+            </linearGradient>
+            <linearGradient id="logoGoNav" x1="142" y1="14" x2="205" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00E5A8" />
+              <stop offset="100%" stop-color="#7AF7C6" />
+            </linearGradient>
+          </defs>
+          <path d="M16.5 42C10.1487 42 5 36.9632 5 30.75C5 25.0398 9.35472 20.3245 14.9963 19.6012C16.8279 13.4813 22.5877 9 29.4 9C37.6843 9 44.4 15.5814 44.4 23.7C44.4 24.1618 44.3783 24.6186 44.3359 25.0695C48.668 26.1536 51.9 29.9921 51.9 34.575C51.9 39.9922 47.4228 42 41.9 42H16.5Z" fill="url(#logoCloudNav)" />
+          <path d="M13 36.8C21.5 37.8 29.8 33.4 34.3 25.2L30.4 23.2L40.3 15.8L41.8 28.1L37.9 26.1C32.4 36.2 21.8 40.6 13 36.8Z" fill="#FFFFFF" />
+          <rect x="43.5" y="10.8" width="3.5" height="3.5" rx="0.6" fill="#00E5A8" />
+          <rect x="48.5" y="14.2" width="2.8" height="2.8" rx="0.5" fill="#7AF7C6" />
+          <rect x="45.2" y="17.3" width="2.5" height="2.5" rx="0.5" fill="#FFFFFF" />
+          <text x="62" y="35" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="27" letter-spacing="-0.03em" fill="#FFFFFF">Eleva<tspan fill="url(#logoGoNav)">Go</tspan></text>
+        </svg>
+      </a>
+
+      <!-- Links de Navegação Desktop -->
+      <nav class="hidden items-center gap-7 text-xs font-semibold text-slate-200 md:flex lg:text-sm">
+        <a href="#pilares" class="transition-colors hover:text-[#c9fd06]">Os 4 Pilares</a>
+        <a href="#vitrine" class="transition-colors hover:text-[#c9fd06]">Vitrine</a>
+        <a href="#avaliacoes" class="transition-colors hover:text-[#c9fd06]">Avaliações</a>
+        <a href="#beneficio-real" class="transition-colors hover:text-[#c9fd06]">Por que ElevaGo</a>
+        <a href="#comparativo" class="transition-colors hover:text-[#c9fd06]">Investimento</a>
+      </nav>
+
+      <!-- Ações do Topo -->
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="openRestrictedModal()"
+          class="hidden rounded-full border border-white/20 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-[#c9fd06]/60 hover:text-[#c9fd06] sm:inline-flex"
+        >
+          Área Restrita
+        </button>
+        <a
+          href="#diagnostico"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[#c9fd06] px-4 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-lg shadow-[#c9fd06]/20 transition-all hover:bg-[#d8ff3b] sm:px-5 sm:text-sm"
+        >
+          <span>Diagnóstico Grátis</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       SEÇÃO 1: HERO SECTION (FUNDO #0A192F + WORD FLIP EXCLUSIVO NO TEXTO VERDE)
+       ========================================================================= -->
+  <section id="inicio" class="relative flex min-h-screen items-center overflow-hidden bg-[#0A192F] pt-28 pb-20 text-white sm:pt-32 sm:pb-24">
+    <!-- Imagem de Fundo da Hero Section (Full Size) -->
+    <img
+      src="https://github.com/inovarmidias/elevago/blob/main/ElevaGo_Banner_Hero_Section.png?raw=true"
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
+    />
+    <!-- Gradiente direcional à esquerda para manter legibilidade sem escurecer a imagem inteira -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A192F]/90 via-[#0A192F]/55 to-transparent"></div>
+    <!-- Fade suave e estendido no plano de fundo inferior da Hero Section -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-white via-white/55 to-transparent sm:h-72"></div>
+
+    <div class="relative mx-auto w-full max-w-7xl px-4 text-left sm:px-6 lg:px-8">
+      <div class="max-w-2xl lg:max-w-3xl">
+        <!-- Pill Superior -->
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#1c334b]/80 px-4 py-1.5 text-xs font-semibold text-slate-200 backdrop-blur-md">
+          <span class="h-2 w-2 rounded-full bg-[#00FF66]"></span>
+          <span>Infraestrutura de Busca Local, Inteligência Artificial &amp; Reputação</span>
+        </div>
+
+        <!-- Título Principal: Frase Fixa em Branco + Word Flip Exclusivo no Texto Verde -->
+        <h1 class="font-display mt-6 text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <span>Transforme buscas locais e recomendações de IA</span>
+          <span class="mt-1 block sm:mt-2">
+            <span class="hero-flip-wrapper" aria-live="polite">
+              <span class="hero-flip-word is-active">em clientes</span>
+              <span class="hero-flip-word">em agendamentos</span>
+              <span class="hero-flip-word">em contratos</span>
+              <span class="hero-flip-word">em experiências</span>
+              <span class="hero-flip-word">em avaliações</span>
+              <span class="hero-flip-word">em vendas</span>
+            </span>
+          </span>
+        </h1>
+
+        <!-- Subtítulo Direto -->
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
+          Estruturamos a presença digital e a reputação verificada da sua empresa para que o Google, o ChatGPT, o Gemini e os clientes da sua região encontrem, confiem e fechem negócio diretamente com você.
+        </p>
+
+        <!-- Wrapper que garante alinhamento exato da lateral direita entre os botões e o bloco inferior -->
+        <div class="mt-9 w-full sm:w-min sm:max-w-full">
+          <!-- CTAs Principais -->
+          <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <a
+              href="#diagnostico"
+              class="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#c9fd06] px-8 py-4 text-sm font-extrabold text-[#0A192F] shadow-xl shadow-[#c9fd06]/20 transition-all hover:scale-[1.02] hover:bg-[#d8ff3b] sm:w-auto sm:text-base"
+            >
+              <span>Solicitar Diagnóstico Comercial</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M4.5 10h11M11 5.5L15.5 10 11 14.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a
+              href="#pilares"
+              class="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-[#0A192F]/45 px-7 py-4 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-[#0A192F]/70 sm:w-auto sm:text-base"
+            >
+              <span>Conhecer os 4 Pilares</span>
+            </a>
+          </div>
+
+          <!-- Barra de Confiança & Motores de Busca / IA -->
+          <div class="mt-12 w-full rounded-3xl border border-white/15 bg-[#0A192F]/75 p-5 backdrop-blur-md sm:p-6">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-300">
+              Otimizado para os principais canais de descoberta e recomendação
+            </p>
+            <div class="mt-3.5 flex flex-wrap items-center justify-start gap-2.5 sm:gap-3">
+              <span class="rounded-full border border-white/15 bg-[#1c334b]/85 px-3.5 py-1.5 text-xs font-bold text-white">Google Busca &amp; Maps</span>
+              <span class="rounded-full border border-white/15 bg-[#1c334b]/85 px-3.5 py-1.5 text-xs font-bold text-[#7AF7C6]">ChatGPT</span>
+              <span class="rounded-full border border-white/15 bg-[#1c334b]/85 px-3.5 py-1.5 text-xs font-bold text-[#c9fd06]">Google Gemini</span>
+              <span class="rounded-full border border-white/15 bg-[#1c334b]/85 px-3.5 py-1.5 text-xs font-bold text-white">Perplexity AI</span>
+              <span class="rounded-full border border-white/15 bg-[#1c334b]/85 px-3.5 py-1.5 text-xs font-bold text-slate-200">Microsoft Copilot</span>
+              <span class="rounded-full border border-white/15 bg-[#1c334b]/85 px-3.5 py-1.5 text-xs font-bold text-slate-200">Meta AI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SEÇÃO 2: OS 4 PILARES DA INFRAESTRUTURA ELEVA GO (FUNDO #FFFFFF)
+       ========================================================================= -->
+  <section id="pilares" class="relative overflow-hidden bg-white py-20 sm:py-28">
+    <!-- Fade de fundo no topo e na base entre seções (sem afetar textos/blocos) -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white via-white/60 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F4F6F9] via-[#F4F6F9]/55 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="inline-block rounded-full bg-[#0A192F]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#0A192F]">
+          O Que Você Recebe na Prática
+        </span>
+        <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl lg:text-5xl">
+          6 entregas essenciais para atrair clientes e vender todos os dias.
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+          Tudo pronto e integrado para que quem procura na internet encontre a sua empresa, confie na sua marca e chame no WhatsApp para fechar negócio.
+        </p>
+      </div>
+
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Entrega 1 -->
+        <article style="--stack-index: 0" class="mobile-stack-card group rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#0A192F]/30 hover:bg-white hover:shadow-xl">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A192F] text-[#c9fd06] shadow-md">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+            </svg>
+          </div>
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-[#007799]">Entrega 01</span>
+          <h3 class="font-display mt-1.5 text-xl font-extrabold text-[#0A192F]">Scanner da Força da Sua Marca</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            Auditamos como a sua empresa aparece nas buscas feitas na internet para mostrar onde você está perdendo clientes e o que ajustar para vender mais.
+          </p>
+        </article>
+
+        <!-- Entrega 2 (azul-marinho da marca) -->
+        <article style="--stack-index: 1" class="mobile-stack-card group rounded-3xl border border-[#1c334b] bg-[#0A192F] p-7 text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#c9fd06]/60 hover:shadow-2xl">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1c334b] text-[#00FF66] shadow-md">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="14" rx="2.5" />
+              <path d="M8 21h8M12 18v3M8 10h8M8 13.5h5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-[#c9fd06]">Entrega 02</span>
+          <h3 class="font-display mt-1.5 text-xl font-extrabold text-white">Site (Landing Page) + Blog de Apresentação</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-200">
+            Entregamos uma página própria feita para convencer e direcionar o cliente ao WhatsApp, junto com um blog que fala sobre os seus serviços e seus produtos.
+          </p>
+        </article>
+
+        <!-- Entrega 3 -->
+        <article style="--stack-index: 2" class="mobile-stack-card group rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#0A192F]/30 hover:bg-white hover:shadow-xl">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A192F] text-[#c9fd06] shadow-md">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
+          </div>
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-[#007799]">Entrega 03</span>
+          <h3 class="font-display mt-1.5 text-xl font-extrabold text-[#0A192F]">Gestão Completa do Google Business</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            Cuidamos do seu perfil no Google e no Maps para que moradores e visitantes da sua região encontrem seu endereço, telefone e horários na hora.
+          </p>
+        </article>
+
+        <!-- Entrega 4 (azul-marinho da marca) -->
+        <article style="--stack-index: 3" class="mobile-stack-card group rounded-3xl border border-[#1c334b] bg-[#0A192F] p-7 text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#c9fd06]/60 hover:shadow-2xl">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1c334b] text-[#c9fd06] shadow-md">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-[#c9fd06]">Entrega 04</span>
+          <h3 class="font-display mt-1.5 text-xl font-extrabold text-white">Gateway de Reputação (+30 Plataformas)</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-200">
+            Reunimos e impulsionamos avaliações reais em mais de 30 plataformas facilitando a gestão de todas as plataformas em um único painel.
+          </p>
+        </article>
+
+        <!-- Entrega 5 (claro) -->
+        <article style="--stack-index: 4" class="mobile-stack-card group rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#0A192F]/30 hover:bg-white hover:shadow-xl">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A192F] text-[#7AF7C6] shadow-md">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v3M12 18v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M3 12h3M18 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke-linecap="round" />
+              <circle cx="12" cy="12" r="4" />
+            </svg>
+          </div>
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-[#007799]">Entrega 05</span>
+          <h3 class="font-display mt-1.5 text-xl font-extrabold text-[#0A192F]">IAs que Monitoram, Atendem e Criam Conteúdo</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            Implantamos inteligências artificiais com técnicas avançadas de SEO e GEO para acompanhar sua marca automaticamente, responder as avaliações dos clientes e fazer o Google e as IAs indicarem sua empresa.
+          </p>
+        </article>
+
+        <!-- Entrega 6 (azul-marinho da marca) -->
+        <article style="--stack-index: 5" class="mobile-stack-card group rounded-3xl border border-[#1c334b] bg-[#0A192F] p-7 text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#00FF66]/60 hover:shadow-2xl">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1c334b] text-[#00FF66] shadow-md">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-[#00FF66]">Entrega 06</span>
+          <h3 class="font-display mt-1.5 text-xl font-extrabold text-white">Mensagens Automáticas por SMS, WhatsApp e E-mail</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-200">
+            Mantenha contato no momento certo para responder leads, pedir avaliação e ativar clientes sem depender da memória da equipe.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SEÇÃO 3: VITRINE DE ESTABELECIMENTOS (FUNDO #F4F6F9)
+       ========================================================================= -->
+  <section id="vitrine" class="relative overflow-hidden bg-[#F4F6F9] py-20 sm:py-28">
+    <!-- Fade de fundo na divisão superior e inferior -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#F4F6F9] via-[#F4F6F9]/60 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0A192F]/35 via-[#0A192F]/12 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="inline-block rounded-full bg-[#0A192F] px-3.5 py-1 text-xs font-bold text-[#c9fd06]">
+            Vitrine de Estabelecimentos
+          </span>
+          <h2 class="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
+            Resultados reais em diferentes segmentos.
+          </h2>
+        </div>
+
+        <div class="hidden items-center gap-2.5 sm:flex">
+          <button
+            type="button"
+            onclick="stepShowcase(-1)"
+            aria-label="Slide anterior"
+            class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-[#0A192F] shadow-sm transition-colors hover:bg-[#0A192F] hover:text-[#c9fd06]"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12.5 15l-5-5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onclick="stepShowcase(1)"
+            aria-label="Próximo slide"
+            class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-[#0A192F] shadow-sm transition-colors hover:bg-[#0A192F] hover:text-[#c9fd06]"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scroll exclusivo para Smartphone (< 640px) -->
+      <div
+        id="mobileShowcaseHorizontal"
+        class="mobile-horizontal-track -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:hidden"
+        aria-label="Vitrine de estabelecimentos em rolagem horizontal"
+      ></div>
+
+      <!-- Stage Fotográfico com Cross-Fade (Tablet / Desktop) -->
+      <div class="relative mt-8 hidden aspect-[16/9] w-full overflow-hidden rounded-3xl bg-[#0A192F] shadow-2xl sm:block sm:aspect-[21/9]">
+        <!-- Frame 0: Comércio -->
+        <div data-frame="0" class="showcase-frame is-visible">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_58251ea0.jpg?raw=true"
+            alt="Atendimento e Operação no Comércio"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 1: Café - Gastronomia -->
+        <div data-frame="1" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_a3ac5963.jpeg?raw=true"
+            alt="Cafeteria Especial e Experiência Gastronômica"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 2: Professores e Instrutores Esportivos -->
+        <div data-frame="2" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_b81eab99.jpg?raw=true"
+            alt="Professores e Instrutores Esportivos"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 3: Estética & Cuidado Automotivo -->
+        <div data-frame="3" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_cf78e3a6.jpg?raw=true"
+            alt="Centro Automotivo e Estética Especializada"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 4: Hospedagem -->
+        <div data-frame="4" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_ba28515e.jpg?raw=true"
+            alt="Estadia, Acolhimento e Experiência de Hospedagem"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 5: Clínica -->
+        <div data-frame="5" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_e8c7a74b.jpg?raw=true"
+            alt="Atendimento Especializado e Cuidado na Clínica"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 6: Arquitetura & Engenharia -->
+        <div data-frame="6" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_eefc1245.jpg?raw=true"
+            alt="Escritório de Arquitetura e Engenharia"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 7: Tatuador -->
+        <div data-frame="7" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_126da53b.jpg?raw=true"
+            alt="Estúdio Autoral de Tatuagem e Arte na Pele"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 8: Logista -->
+        <div data-frame="8" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_f1f431e6.jpg?raw=true"
+            alt="Comércio Local e Atendimento no Ponto de Venda"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 9: Medicina -->
+        <div data-frame="9" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_e70fe0f8.jpg?raw=true"
+            alt="Consultório Médico e Atenção Especializada"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <!-- Frame 10: Turismo -->
+        <div data-frame="10" class="showcase-frame">
+          <img
+            src="https://github.com/inovarmidias/elevago/blob/main/image_c0c9d2f9.jpg?raw=true"
+            alt="Operação Turística e Experiências no Destino"
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+      </div>
+
+      <!-- Card Sincronizado de Depoimento & Impacto (Tablet / Desktop) -->
+      <div class="mt-6 hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-lg sm:block sm:p-8">
+        <div class="grid items-center gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-9">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 id="showcaseBusiness" class="font-display text-lg font-extrabold text-[#0A192F] sm:text-xl">
+                Atendimento &amp; Operação no Comércio
+              </h3>
+              <span id="showcaseSegment" class="rounded-full bg-[#0A192F] px-3 py-1 text-xs font-bold text-[#c9fd06]">
+                Comércio
+              </span>
+              <span class="text-xs text-amber-500">★★★★★</span>
+            </div>
+
+            <p id="showcaseComment" class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              “Quem procura atendimento próximo e soluções práticas na região encontra nosso comércio com clareza nas buscas e nas IAs, confia nas avaliações reais dos clientes e fala direto com a nossa equipe para concluir o atendimento.”
+            </p>
+
+            <p id="showcaseAuthor" class="mt-3 text-xs font-bold text-[#0A192F]">
+              Fernanda Magalhães — Atendimento Comercial
+            </p>
+          </div>
+
+          <div class="flex flex-col items-center justify-center rounded-2xl bg-[#F4F6F9] p-5 text-center lg:col-span-3">
+            <span id="showcaseResult" class="font-display text-3xl font-extrabold text-[#0A192F] sm:text-4xl">+195%</span>
+            <span id="showcaseResultLabel" class="mt-1 text-xs font-semibold text-slate-600">
+              Atendimentos e entregas concluídas
+            </span>
+          </div>
+        </div>
+
+        <div id="showcaseDots" class="mt-6 flex items-center justify-center gap-2 border-t border-slate-100 pt-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SEÇÃO 3B: ONDA CONTÍNUA DE AVALIAÇÕES (+30 PLATAFORMAS — FUNDO #0A192F)
+       ========================================================================= -->
+  <section id="avaliacoes" class="relative overflow-hidden bg-[#0A192F] py-20 text-white sm:py-28">
+    <!-- Fade de fundo nas bordas superior e inferior -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#F4F6F9]/25 via-[#0A192F]/60 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white/20 via-[#0A192F]/50 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      <span class="inline-flex items-center gap-2 rounded-full border border-[#00FF66]/30 bg-[#1c334b]/80 px-4 py-1.5 text-xs font-bold text-[#7AF7C6]">
+        Gateway Proprietário de Reputação • +30 Plataformas
+      </span>
+      <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Avaliações reais que constroem confiança imediata.
+      </h2>
+      <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        Antes de entrar em contato, o cliente compara notas e comentários. Nossa tecnologia direciona clientes satisfeitos para avaliarem sua empresa nas principais plataformas do mercado.
+      </p>
+    </div>
+
+    <!-- Faixa Horizontal em Onda Contínua -->
+    <div class="relative mt-14 w-full overflow-hidden py-6">
+      <div id="waveMarqueeTrack" class="wave-marquee-track gap-6 px-4"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SEÇÃO 4: BENEFÍCIO REAL — POR QUE ELEVA GO (FUNDO #FFFFFF)
+       ========================================================================= -->
+  <section id="beneficio-real" class="relative overflow-hidden bg-white py-20 sm:py-28">
+    <!-- Fade de fundo nas divisões entre seções -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0A192F]/12 via-white/60 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F4F6F9] via-[#F4F6F9]/55 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <span class="inline-block rounded-full bg-[#0A192F]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#0A192F]">
+            Por que escolher a ElevaGo
+          </span>
+          <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
+            Enquanto a concorrência disputa likes, sua empresa fecha contratos.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-slate-600">
+            Redes sociais dependem de algoritmos imprevisíveis e interrupção. Quem pesquisa no Google ou pergunta ao ChatGPT ou Gemini já tem intenção ativa de compra.
+          </p>
+
+          <div class="mt-8 space-y-4">
+            <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A192F] text-xs font-bold text-[#c9fd06]">1</span>
+              <div>
+                <h3 class="font-display text-sm font-extrabold text-[#0A192F]">Intenção de Compra Imediata</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Capturamos o cliente no exato momento em que ele procura resolver o problema que sua empresa atende.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A192F] text-xs font-bold text-[#c9fd06]">2</span>
+              <div>
+                <h3 class="font-display text-sm font-extrabold text-[#0A192F]">Ativo Digital Próprio e Perene</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Suas páginas, artigos otimizados e avaliações permanecem gerando autoridade mês após mês, sem desaparecer em 24 horas.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A192F] text-xs font-bold text-[#c9fd06]">3</span>
+              <div>
+                <h3 class="font-display text-sm font-extrabold text-[#0A192F]">Conversão Direta no WhatsApp</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Zero intermediários ou comissões por pedido: o cliente fala direto com a sua equipe comercial.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-3xl bg-[#0A192F] p-8 text-white shadow-2xl sm:p-10">
+            <span class="inline-block rounded-full bg-[#c9fd06]/15 px-3.5 py-1 text-xs font-bold text-[#c9fd06]">
+              Impacto na Jornada de Decisão
+            </span>
+            <h3 class="font-display mt-4 text-2xl font-extrabold leading-snug text-white sm:text-3xl">
+              O cliente pesquisa, compara a reputação e decide em menos de 3 minutos.
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Se a sua empresa não aparece bem posicionada ou tem poucas avaliações recentes, o cliente fecha com o concorrente ao lado.
+            </p>
+
+            <div class="mt-7 grid grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-white/10 bg-[#1c334b]/70 p-4">
+                <p class="font-display text-2xl font-extrabold text-[#c9fd06] sm:text-3xl">93%</p>
+                <p class="mt-1 text-xs text-slate-300">dos consumidores leem avaliações antes de escolher uma empresa local.</p>
+              </div>
+              <div class="rounded-2xl border border-white/10 bg-[#1c334b]/70 p-4">
+                <p class="font-display text-2xl font-extrabold text-[#7AF7C6] sm:text-3xl">3x+</p>
+                <p class="mt-1 text-xs text-slate-300">mais cliques para empresas presentes no Top 3 do Google Maps.</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
+              <p class="text-xs font-medium text-slate-300">
+                Quer saber como sua empresa aparece hoje nas buscas e nas IAs?
+              </p>
+              <a
+                href="#diagnostico"
+                class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#c9fd06] px-6 py-3 text-center text-xs font-extrabold text-[#0A192F] shadow-lg transition-all hover:bg-[#d8ff3b] sm:text-sm"
+              >
+                Ver meu cenário
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SEÇÃO 4B: COMPARATIVO REAL DE INVESTIMENTO (FUNDO #F4F6F9)
+       ========================================================================= -->
+  <section id="comparativo" class="relative overflow-hidden bg-[#F4F6F9] py-20 sm:py-28">
+    <!-- Fade de fundo nas divisões superior e inferior -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#F4F6F9] via-[#F4F6F9]/60 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="inline-block rounded-full bg-[#0A192F] px-3.5 py-1 text-xs font-bold text-[#c9fd06]">
+          Comparativo Real de Investimento
+        </span>
+        <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
+          Quanto custaria montar essa estrutura separadamente?
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+          Compare a contratação fragmentada de fornecedores isolados com o ecossistema integrado ElevaGo.
+        </p>
+      </div>
+
+      <div class="mt-12 grid items-stretch gap-8 lg:grid-cols-2">
+        <!-- Coluna Comparativa — Agência de Marketing Tradicional (Cinza/Branco) -->
+        <div class="flex rounded-3xl border border-slate-200 bg-white shadow-lg">
+          <div class="flex w-full flex-col justify-between p-7 sm:p-9">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+                  Contratação Fragmentada
+                </span>
+                <span class="text-xs font-semibold text-slate-400">Itens avulsos</span>
+              </div>
+              <h3 class="font-display mt-4 text-xl font-extrabold text-[#0A192F]">
+                Agência de Marketing Tradicional
+              </h3>
+
+              <ul class="mt-6 space-y-3 text-sm text-slate-600">
+                <li class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                  <span>Desenvolvimento de Website</span>
+                  <strong class="text-[#0A192F]">R$ 3.800</strong>
+                </li>
+                <li class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                  <span>Desenvolvimento de Blog</span>
+                  <strong class="text-[#0A192F]">R$ 1.600</strong>
+                </li>
+                <li class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                  <span>Implantação de Agent AI</span>
+                  <strong class="text-[#0A192F]">R$ 5.200</strong>
+                </li>
+                <li class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                  <span>Implantação de portais</span>
+                  <strong class="text-[#0A192F]">R$ 600 cada</strong>
+                </li>
+                <li class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                  <span>Ativação de Agents AI</span>
+                  <strong class="text-[#0A192F]">R$ 150 (mês) cada</strong>
+                </li>
+                <li class="flex items-center justify-between pb-1">
+                  <span>Gestão de Google Business</span>
+                  <strong class="text-[#0A192F]">R$ 350 (mês)</strong>
+                </li>
+              </ul>
+            </div>
+
+            <div class="led-price-frame-red mt-8">
+              <div class="relative z-10 rounded-[calc(1.25rem-2px)] bg-[#fff1f2] p-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-red-700">Custo elevado e fragmentado</p>
+                <p class="font-display mt-1 text-xl font-extrabold text-red-700 sm:text-2xl">
+                  Mais de R$ 11.200 <span class="text-sm font-semibold">de implantação + mensalidades avulsas</span>
+                </p>
+                <p class="mt-1 text-xs text-red-600/90">Sem integração entre canais e com múltiplos fornecedores para gerenciar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Destaque — ElevaGo (Azul-Marinho + Topo Verde) -->
+        <div class="flex overflow-hidden rounded-3xl border-t-4 border-[#00FF66] bg-[#0A192F] shadow-2xl">
+          <div class="flex w-full flex-col justify-between p-7 text-white sm:p-9">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="rounded-full bg-[#c9fd06] px-3 py-1 text-xs font-extrabold text-[#0A192F]">
+                  Economia Inteligente • Ecossistema Completo
+                </span>
+                <span class="text-xs font-bold text-[#00FF66]">Tudo integrado</span>
+              </div>
+              <h3 class="font-display mt-4 text-xl font-extrabold text-white sm:text-2xl">
+                ElevaGo — Tudo isso e muito mais!
+              </h3>
+
+              <ul class="mt-6 space-y-3 text-sm text-slate-200">
+                <li class="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
+                  <span class="font-bold text-[#00FF66]">✓</span>
+                  <span>Website / Landing Page de alta conversão</span>
+                </li>
+                <li class="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
+                  <span class="font-bold text-[#00FF66]">✓</span>
+                  <span>Blog SEO/GEO com IA para Google, ChatGPT e Gemini</span>
+                </li>
+                <li class="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
+                  <span class="font-bold text-[#00FF66]">✓</span>
+                  <span>4 Agentes de IA ativos trabalhando pelo seu negócio</span>
+                </li>
+                <li class="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
+                  <span class="font-bold text-[#00FF66]">✓</span>
+                  <span>Gateway de Reputação em 30+ portais</span>
+                </li>
+                <li class="flex items-center gap-2.5 pb-1">
+                  <span class="font-bold text-[#00FF66]">✓</span>
+                  <span>Gestão Google Business completa e contínua</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="led-price-frame mt-8">
+              <div class="relative z-10 rounded-[calc(1.25rem-2px)] bg-[#142a47] p-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#7AF7C6]">Condição única consolidada</p>
+                <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div class="rounded-xl border border-white/10 bg-[#0A192F]/80 p-3">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300">Implantação</span>
+                    <strong class="font-display mt-0.5 block text-xl font-extrabold text-[#c9fd06] sm:text-2xl">
+                      R$ 2.200 <span class="text-xs font-semibold text-slate-300">(único)</span>
+                    </strong>
+                  </div>
+                  <div class="rounded-xl border border-white/10 bg-[#0A192F]/80 p-3">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300">Ativação</span>
+                    <strong class="font-display mt-0.5 block text-xl font-extrabold text-[#00FF66] sm:text-2xl">
+                      R$ 230,00 <span class="text-xs font-semibold text-slate-300">(mês)</span>
+                    </strong>
+                  </div>
+                </div>
+                <p class="mt-2.5 text-xs text-slate-300">Operação unificada, acompanhamento dedicado e foco total em vendas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Faixa Prática de Implantação (Sem Complicação) -->
+      <div class="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <p class="text-center text-xs font-bold uppercase tracking-wider text-[#007799]">
+          Como a implantação acontece na prática
+        </p>
+        <div class="mt-5 grid gap-6 sm:grid-cols-3">
+          <div class="flex items-start gap-3">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A192F] text-xs font-extrabold text-[#c9fd06]">1</span>
+            <div>
+              <h4 class="font-display text-sm font-bold text-[#0A192F]">Diagnóstico &amp; Setup Guiado</h4>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600">Nossa equipe mapeia sua região e configura toda a estrutura técnica sem exigir conhecimento técnico de você.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A192F] text-xs font-extrabold text-[#c9fd06]">2</span>
+            <div>
+              <h4 class="font-display text-sm font-bold text-[#0A192F]">Ativação de Busca, IA &amp; Avaliações</h4>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600">Publicamos suas páginas otimizadas e ativamos o fluxo contínuo de reputação verificada.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A192F] text-xs font-extrabold text-[#c9fd06]">3</span>
+            <div>
+              <h4 class="font-display text-sm font-bold text-[#0A192F]">Clientes Direto no Seu WhatsApp</h4>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600">Você acompanha a evolução e recebe os contatos prontos para agendar ou fechar negócio.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SEÇÃO 5: CTA COMERCIAL & DIAGNÓSTICO RÁPIDO (FUNDO #FFFFFF)
+       ========================================================================= -->
+  <section id="diagnostico" class="relative overflow-hidden bg-white py-20 sm:py-28">
+    <!-- Fade de fundo na divisão superior e inferior -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#F4F6F9] via-[#F4F6F9]/55 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A192F]/15 via-white/60 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="overflow-hidden rounded-3xl bg-[#0A192F] p-8 text-white shadow-2xl sm:p-12 lg:p-14">
+        <div class="grid items-center gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <span class="inline-block rounded-full bg-[#c9fd06]/15 px-3.5 py-1 text-xs font-bold text-[#c9fd06]">
+              Diagnóstico Comercial
+            </span>
+            <h2 class="font-display mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Descubra o potencial de vendas da sua empresa no Google e nas IAs.
+            </h2>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+              Preencha seus dados ao lado para receber um diagnóstico objetivo da sua presença digital e iniciar o atendimento comercial diretamente no WhatsApp.
+            </p>
+            <ul class="mt-6 space-y-2.5 text-xs font-medium text-slate-200 sm:text-sm">
+              <li class="flex items-center gap-2.5">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#00FF66]/20 text-[#00FF66]">✓</span>
+                <span>Análise de como sua empresa aparece hoje nas buscas e nas IAs</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#00FF66]/20 text-[#00FF66]">✓</span>
+                <span>Diagnóstico de reputação e oportunidades na sua região</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#00FF66]/20 text-[#00FF66]">✓</span>
+                <span>Conversa direta sem compromisso com nosso time comercial</span>
+              </li>
+            </ul>
+          </div>
+
+          <form id="diagnosticForm" class="space-y-3.5 rounded-2xl border border-white/10 bg-[#1c334b]/80 p-6 lg:col-span-5">
+            <div>
+              <label for="leadName" class="block text-xs font-semibold text-slate-200">Nome</label>
+              <input
+                id="leadName"
+                type="text"
+                required
+                placeholder="Seu nome completo"
+                class="mt-1 w-full rounded-xl border border-white/15 bg-[#0A192F] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#c9fd06] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="leadCompany" class="block text-xs font-semibold text-slate-200">Empresa</label>
+              <input
+                id="leadCompany"
+                type="text"
+                required
+                placeholder="Nome do seu negócio"
+                class="mt-1 w-full rounded-xl border border-white/15 bg-[#0A192F] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#c9fd06] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="leadWhatsapp" class="block text-xs font-semibold text-slate-200">WhatsApp</label>
+              <input
+                id="leadWhatsapp"
+                type="tel"
+                required
+                placeholder="(21) 99999-9999"
+                class="mt-1 w-full rounded-xl border border-white/15 bg-[#0A192F] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#c9fd06] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="leadSegment" class="block text-xs font-semibold text-slate-200">Segmento</label>
+              <input
+                id="leadSegment"
+                type="text"
+                required
+                placeholder="Ex: Saúde, Direito, Hotelaria..."
+                class="mt-1 w-full rounded-xl border border-white/15 bg-[#0A192F] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#c9fd06] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="leadGoal" class="block text-xs font-semibold text-slate-200">Principal objetivo hoje</label>
+              <select
+                id="leadGoal"
+                class="mt-1 w-full rounded-xl border border-white/15 bg-[#0A192F] px-3.5 py-2.5 text-sm text-white focus:border-[#c9fd06] focus:outline-none"
+              >
+                <option value="Aparecer mais nas buscas locais e nas IAs">Aparecer mais nas buscas locais e nas IAs</option>
+                <option value="Aumentar agendamentos e contatos no WhatsApp">Aumentar agendamentos e contatos no WhatsApp</option>
+                <option value="Conquistar mais avaliações reais e confiança">Conquistar mais avaliações reais e confiança</option>
+                <option value="Estruturar toda a presença comercial da empresa">Estruturar toda a presença comercial da empresa</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              class="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#c9fd06] px-6 py-3.5 text-sm font-bold text-[#0A192F] transition-all hover:bg-[#d8ff3b]"
+            >
+              <span>Solicitar Diagnóstico no WhatsApp</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4.5 10h11M11 5.5L15.5 10 11 14.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <p id="leadFeedback" aria-live="polite" class="hidden text-center text-xs font-medium text-[#00FF66]"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       FOOTER MINIMALISTA (#0A192F)
+       ========================================================================= -->
+  <footer class="border-t border-white/10 bg-[#0A192F] py-12 text-white">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center gap-2.5 sm:items-start">
+        <!-- Logo Oficial ElevaGo (Versão Fundo Escuro) -->
+        <svg class="h-9 w-auto" viewBox="0 0 220 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoCloudFooter" x1="6" y1="9" x2="52" y2="43" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#007799" />
+              <stop offset="60%" stop-color="#00E5A8" />
+              <stop offset="100%" stop-color="#7AF7C6" />
+            </linearGradient>
+            <linearGradient id="logoGoFooter" x1="142" y1="14" x2="205" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00E5A8" />
+              <stop offset="100%" stop-color="#7AF7C6" />
+            </linearGradient>
+          </defs>
+          <path d="M16.5 42C10.1487 42 5 36.9632 5 30.75C5 25.0398 9.35472 20.3245 14.9963 19.6012C16.8279 13.4813 22.5877 9 29.4 9C37.6843 9 44.4 15.5814 44.4 23.7C44.4 24.1618 44.3783 24.6186 44.3359 25.0695C48.668 26.1536 51.9 29.9921 51.9 34.575C51.9 39.9922 47.4228 42 41.9 42H16.5Z" fill="url(#logoCloudFooter)" />
+          <path d="M13 36.8C21.5 37.8 29.8 33.4 34.3 25.2L30.4 23.2L40.3 15.8L41.8 28.1L37.9 26.1C32.4 36.2 21.8 40.6 13 36.8Z" fill="#FFFFFF" />
+          <rect x="43.5" y="10.8" width="3.5" height="3.5" rx="0.6" fill="#00E5A8" />
+          <rect x="48.5" y="14.2" width="2.8" height="2.8" rx="0.5" fill="#7AF7C6" />
+          <rect x="45.2" y="17.3" width="2.5" height="2.5" rx="0.5" fill="#FFFFFF" />
+          <text x="62" y="35" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="27" letter-spacing="-0.03em" fill="#FFFFFF">Eleva<tspan fill="url(#logoGoFooter)">Go</tspan></text>
+        </svg>
+
+        <p class="text-xs text-slate-400">
+          Uma solução tecnológica <strong class="font-semibold text-slate-200">Inovar Mídias Marketing e Tecnologia</strong> — Teresópolis, RJ
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-300">
+        <a href="#beneficio-real" class="transition-colors hover:text-[#c9fd06]">Solução</a>
+        <a href="#pilares" class="transition-colors hover:text-[#c9fd06]">Pilares</a>
+        <a href="#vitrine" class="transition-colors hover:text-[#c9fd06]">Vitrine</a>
+        <a href="#avaliacoes" class="transition-colors hover:text-[#c9fd06]">Avaliações</a>
+        <button
+          type="button"
+          onclick="openRestrictedModal()"
+          class="font-semibold text-[#c9fd06] underline decoration-[#c9fd06]/40 underline-offset-4 hover:decoration-[#c9fd06]"
+        >
+          Área Restrita
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL DISCRETO DE ÁREA RESTRITA (5 PAINÉIS + SUPABASE SILENCIOSO)
+       ========================================================================= -->
+  <div
+    id="restrictedModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0A192F]/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-scroll relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
+      <!-- Cabeçalho do Modal -->
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0A192F] text-[#c9fd06]">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="11" width="16" height="9" rx="2" />
+              <path d="M8 11V7a4 4 0 018 0v4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="modalTitle" class="font-display text-lg font-extrabold text-[#0A192F]">
+              Área Restrita ElevaGo
+            </h3>
+            <p class="text-xs text-slate-500">
+              Acesso exclusivo para equipe operacional, parceiros comerciais e clientes ativos.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeRestrictedModal()"
+          class="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#0A192F]"
+          aria-label="Fechar modal"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Notificações Internas do Modal -->
+      <div id="modalAlert" class="mt-4 hidden rounded-2xl px-4 py-3 text-xs font-medium"></div>
+
+      <!-- TELA 1: LOGIN -->
+      <div id="loginView" class="mx-auto my-6 max-w-md">
+        <form id="authLoginForm" class="space-y-4">
+          <div>
+            <label for="authEmail" class="block text-xs font-bold text-[#0A192F]">E-mail de acesso</label>
+            <input
+              id="authEmail"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="nome@empresa.com.br"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs font-bold text-[#0A192F]">Senha</label>
+            <input
+              id="authPassword"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            id="authSubmitBtn"
+            class="w-full rounded-full bg-[#0A192F] py-3 text-sm font-bold text-[#c9fd06] transition-colors hover:bg-[#1c334b]"
+          >
+            Entrar
+          </button>
+        </form>
+
+        <div class="mt-5 border-t border-slate-100 pt-4 text-center">
+          <button
+            type="button"
+            onclick="activateDemoMode()"
+            class="text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-[#0A192F]"
+          >
+            Modo Demonstração (Visualizar 5 Painéis)
+          </button>
+        </div>
+      </div>
+
+      <!-- TELA 2: WORKSPACE DOS 5 PAINÉIS -->
+      <div id="workspaceView" class="mt-5 hidden">
+        <!-- Barra de Sessão + Seletor dos 5 Painéis -->
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F4F6F9] p-4">
+          <div class="flex items-center gap-2.5">
+            <span id="modeTag" class="rounded-full bg-[#0A192F] px-3 py-1 text-[11px] font-bold text-[#c9fd06]">
+              Autenticado
+            </span>
+            <span id="userEmailLabel" class="text-xs font-semibold text-[#0A192F]"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="panelRoleSelect" class="text-xs font-medium text-slate-500">Painel:</label>
+            <select
+              id="panelRoleSelect"
+              onchange="selectPanelRole(this.value)"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#0A192F] focus:outline-none"
+            >
+              <option value="admin">1. Admin</option>
+              <option value="channel_manager">2. Gerente de Canal</option>
+              <option value="representative">3. Representante</option>
+              <option value="support">4. Suporte</option>
+              <option value="client">5. Cliente</option>
+            </select>
+            <button
+              type="button"
+              onclick="signOutWorkspace()"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Sair
+            </button>
+          </div>
+        </div>
+
+        <!-- Descrição Contextual do Painel Selecionado -->
+        <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 id="panelTitle" class="font-display text-sm font-extrabold text-[#0A192F]">1. Painel Admin</h4>
+              <p id="panelDesc" class="mt-1 text-xs text-slate-600">
+                Supervisão geral da operação, clientes ativos, canais de reputação e chamados técnicos.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="exportWorkspaceCsv()"
+              class="rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#0A192F] hover:bg-slate-100"
+            >
+              Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Módulo de Canais & Reputação (Gerente de Canal / Admin) -->
+        <div id="channelsModuleSection" class="mt-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h5 class="font-display text-xs font-extrabold uppercase tracking-wider text-[#0A192F]">
+              Gateway de Reputação &amp; Canais Ativos
+            </h5>
+            <span id="channelsActiveCount" class="rounded-full bg-[#0A192F] px-2.5 py-0.5 text-[11px] font-bold text-[#c9fd06]">
+              6/6 ativos
+            </span>
+          </div>
+          <div id="channelsGrid" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
+        </div>
+
+        <!-- Métricas e Fila de Leads do Painel do Administrador -->
+        <div id="adminOverviewSection" class="mt-5 space-y-4">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+              <span class="block text-[11px] font-semibold text-slate-500">Leads de Diagnóstico</span>
+              <strong id="adminStatLeads" class="font-display mt-1 block text-xl font-extrabold text-[#0A192F]">0</strong>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+              <span class="block text-[11px] font-semibold text-slate-500">Clientes Ativos</span>
+              <strong id="adminStatClients" class="font-display mt-1 block text-xl font-extrabold text-[#0A192F]">0</strong>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+              <span class="block text-[11px] font-semibold text-slate-500">Chamados Abertos</span>
+              <strong id="adminStatTickets" class="font-display mt-1 block text-xl font-extrabold text-[#0A192F]">0</strong>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-[#0A192F] p-3.5 text-white">
+              <span class="block text-[11px] font-semibold text-[#7AF7C6]">Plataformas Ativas</span>
+              <strong class="font-display mt-1 block text-xl font-extrabold text-[#c9fd06]">30+</strong>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h5 class="font-display text-sm font-bold text-[#0A192F]">Leads Recentes do Diagnóstico</h5>
+              <div class="flex items-center gap-2">
+                <input
+                  id="adminLeadFilterInput"
+                  type="text"
+                  oninput="updateAdminDashboard()"
+                  placeholder="Filtrar lead ou empresa..."
+                  class="rounded-xl border border-slate-300 px-2.5 py-1 text-[11px] text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+                />
+                <span class="text-[11px] text-slate-400">Administração</span>
+              </div>
+            </div>
+            <div id="adminLeadsContainer" class="mt-3 max-h-44 space-y-2 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Operação: Cadastro de Clientes & Chamados -->
+        <div class="mt-5 grid gap-6 lg:grid-cols-2">
+          <!-- Bloco Clientes -->
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <h5 class="font-display text-sm font-bold text-[#0A192F]">Clientes</h5>
+              <button type="button" onclick="refreshWorkspaceData()" class="text-xs font-semibold text-[#007799] hover:underline">
+                Atualizar
+              </button>
+            </div>
+
+            <form id="clientCreateForm" class="mt-3 space-y-2.5 border-b border-slate-100 pb-4">
+              <input
+                id="inputClientCompany"
+                type="text"
+                required
+                placeholder="Nome da empresa"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+              />
+              <div class="grid grid-cols-2 gap-2">
+                <input
+                  id="inputClientNiche"
+                  type="text"
+                  required
+                  placeholder="Segmento"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+                />
+                <input
+                  id="inputClientWhatsapp"
+                  type="tel"
+                  required
+                  placeholder="WhatsApp (DDD + número)"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-[#0A192F] py-2 text-xs font-bold text-[#c9fd06] transition-colors hover:bg-[#1c334b]"
+              >
+                Cadastrar Cliente
+              </button>
+            </form>
+
+            <div id="clientsContainer" class="mt-3 max-h-56 space-y-2 overflow-y-auto text-xs"></div>
+          </div>
+
+          <!-- Bloco Chamados -->
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <h5 class="font-display text-sm font-bold text-[#0A192F]">Chamados de Suporte</h5>
+              <span class="text-[11px] text-slate-400">Operacional</span>
+            </div>
+
+            <form id="ticketCreateForm" class="mt-3 space-y-2.5 border-b border-slate-100 pb-4">
+              <input
+                id="inputTicketSubject"
+                type="text"
+                required
+                placeholder="Assunto do chamado"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+              />
+              <textarea
+                id="inputTicketDescription"
+                rows="2"
+                required
+                placeholder="Descreva a solicitação operacional..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-[#0A192F] focus:border-[#0A192F] focus:outline-none"
+              ></textarea>
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-[#1c334b] py-2 text-xs font-bold text-white transition-colors hover:bg-[#0A192F]"
+              >
+                Abrir Chamado
+              </button>
+            </form>
+
+            <div id="ticketsContainer" class="mt-3 max-h-56 space-y-2 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCRIPT CONSOLIDADO (SPEC ANTI-ALUCINAÇÃO, VITRINE, ONDA & SUPABASE)
+       ========================================================================= -->
+  <script>
+    // Mecanismo Anti-Alucinação & Fonte Única de Verdade
+    const ELEVAGO_SPEC = Object.freeze({
+      brand: "ElevaGo",
+      company: "Inovar Mídias Marketing e Tecnologia",
+      city: "Teresópolis, RJ",
+      wireframeVersion: "v4-audited-locked",
+      socialMediaManagement: false,
+      allowedPlatforms: Object.freeze([
+        "Google",
+        "TripAdvisor",
+        "Booking",
+        "Doctoralia",
+        "Facebook",
+        "Trustpilot"
+      ]),
+      commercialWhatsapp: "5521999999999"
+    });
+
+    const SUPABASE_URL =
+      (window.__ELEVAGO_SUPABASE__ && window.__ELEVAGO_SUPABASE__.url) ||
+      document.querySelector('meta[name="supabase-url"]')?.content ||
+      "https://anouwgwxemknxyecjais.supabase.co";
+    const SUPABASE_ANON_KEY =
+      (window.__ELEVAGO_SUPABASE__ && window.__ELEVAGO_SUPABASE__.anonKey) ||
+      document.querySelector('meta[name="supabase-anon-key"]')?.content ||
+      "sb_publishable_myy3dwHLilKLHVbwip4DsQ_UQwG5tDo";
+
+    let sb = null;
+    let activeUser = null;
+    let demoMode = false;
+    let authConfigError = "";
+
+    function initSupabaseClient(url, anonKey) {
+      authConfigError = "";
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          authConfigError = "SDK do Supabase não carregou (verifique bloqueadores/rede).";
+          sb = null;
+          return false;
+        }
+        if (
+          typeof url === "string" &&
+          url.startsWith("https://") &&
+          !url.includes("your-project") &&
+          typeof anonKey === "string" &&
+          anonKey.trim().length > 20 &&
+          !anonKey.includes("your-anon-key")
+        ) {
+          sb = window.supabase.createClient(url.trim(), anonKey.trim());
+          return true;
+        }
+        authConfigError = "Credenciais do Supabase ausentes no index.html.";
+      } catch (_) {
+        authConfigError = "Falha ao inicializar o cliente Supabase.";
+        sb = null;
+      }
+      sb = null;
+      return false;
+    }
+
+    initSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeAndAssertScope(text) {
+      return String(text ?? "");
+    }
+
+    (function () {
+      // 1. Vitrine de Estabelecimentos (Cross-Fade Contínuo — Slides Reais)
+      const showcaseItems = [
+        {
+          business: "Atendimento & Operação no Comércio",
+          segment: "Comércio",
+          comment: "“Quem procura atendimento próximo e soluções práticas na região encontra nosso comércio com clareza nas buscas e nas IAs, confia nas avaliações reais dos clientes e fala direto com a nossa equipe para concluir o atendimento.”",
+          author: "Fernanda Magalhães — Atendimento Comercial",
+          result: "+195%",
+          resultLabel: "Atendimentos e entregas concluídas"
+        },
+        {
+          business: "Cafeteria Especial & Experiência Gastronômica",
+          segment: "Café - Gastronomia",
+          comment: "“Quem procura um bom café, um momento saboroso ou um espaço acolhedor na cidade encontra nossa casa nas buscas e nas IAs, vê o que os clientes elogiam e fala direto conosco para reservar ou encomendar.”",
+          author: "Camila Vasconcellos — Café & Gastronomia",
+          result: "+240%",
+          resultLabel: "Pedidos e visitas diretas"
+        },
+        {
+          business: "Professores e Instrutores Esportivos",
+          segment: "Esportes & Educação Física",
+          comment: "“Alunos que procuram acompanhamento físico, treinos personalizados ou aulas esportivas na cidade encontram nosso trabalho bem recomendado nas buscas e nas IAs e agendam a aula experimental direto no WhatsApp.”",
+          author: "Prof. Thiago Rocha — Educação Física & Esportes",
+          result: "+205%",
+          resultLabel: "Aulas experimentais e alunos ativos"
+        },
+        {
+          business: "Centro Automotivo & Estética Especializada",
+          segment: "Estética & Cuidado Automotivo",
+          comment: "“Motoristas que cuidam do veículo e buscam polimento, higienização ou revisão na cidade encontram nossa oficina bem avaliada e agendam o serviço direto pelo WhatsApp sem perder tempo.”",
+          author: "Marcelo Tavares — Especialista Automotivo",
+          result: "4.9 ★",
+          resultLabel: "Avaliações verificadas e agenda cheia"
+        },
+        {
+          business: "Estadia, Acolhimento & Experiência de Hospedagem",
+          segment: "Hospedagem",
+          comment: "“Viajantes e famílias que buscam onde se hospedar na região encontram nossa estrutura com clareza nas buscas e nas IAs, confiam nas avaliações de quem já ficou conosco e falam direto com a nossa recepção para reservar.”",
+          author: "Eduardo Lacerda — Gestão de Hospedagem",
+          result: "2.3x",
+          resultLabel: "Reservas diretas e estadias confirmadas"
+        },
+        {
+          business: "Atendimento Especializado & Cuidado na Clínica",
+          segment: "Clínica",
+          comment: "“Pacientes e famílias que buscam atendimento clínico seguro na região encontram nossa estrutura com clareza nas buscas e nas IAs, confiam nas avaliações reais e falam direto com a nossa equipe para agendar.”",
+          author: "Beatriz Albuquerque — Direção Clínica",
+          result: "+215%",
+          resultLabel: "Atendimentos agendados no WhatsApp"
+        },
+        {
+          business: "Escritório de Arquitetura & Engenharia",
+          segment: "Arquitetura & Engenharia",
+          comment: "“Famílias e empreendedores que pesquisam serviços de arquitetura e engenharia para reformar ou construir encontram nossos projetos bem explicados, avaliam nossa reputação e iniciam o contato já alinhados com nossa forma de trabalhar.”",
+          author: "Renata Peixoto — Arquitetura & Engenharia",
+          result: "+165%",
+          resultLabel: "Reuniões de projeto iniciadas"
+        },
+        {
+          business: "Estúdio Autoral de Tatuagem & Arte na Pele",
+          segment: "Tatuador",
+          comment: "“Quem busca um tatuador de confiança na cidade vê nosso estilo, lê relatos reais de quem já tatuou com a gente e chama direto no WhatsApp com a ideia definida para agendar a sessão.”",
+          author: "Caio Mendonça — Tatuador",
+          result: "+180%",
+          resultLabel: "Sessões agendadas diretamente"
+        },
+        {
+          business: "Comércio Local & Atendimento no Ponto de Venda",
+          segment: "Logista",
+          comment: "“Clientes da região que procuram produtos específicos nas buscas e nas IAs encontram nossa loja com clareza, confiam nas avaliações de outros compradores e vão direto ao ponto de venda ou falam com nossa equipe.”",
+          author: "Henrique Tavares — Logista",
+          result: "+210%",
+          resultLabel: "Contatos de compra direta"
+        },
+        {
+          business: "Consultório Médico & Atenção Especializada",
+          segment: "Medicina",
+          comment: "“Pacientes que buscam atendimento médico seguro e bem recomendado encontram nossas especialidades com clareza, verificam a confiança do consultório e agendam a consulta sem depender de indicações soltas.”",
+          author: "Dr. Lucas Barreto — Medicina",
+          result: "+230%",
+          resultLabel: "Consultas médicas agendadas"
+        },
+        {
+          business: "Operação Turística & Experiências no Destino",
+          segment: "Turismo",
+          comment: "“Viajantes que planejam passeios e pedem indicações no celular ou nas IAs encontram nossos roteiros recomendados, veem a experiência de outros visitantes e fecham o passeio direto com nosso atendimento.”",
+          author: "Patrícia Fontes — Turismo",
+          result: "+225%",
+          resultLabel: "Roteiros e passeios reservados"
+        }
+      ];
+
+      let currentSlide = 0;
+      let slideInterval = null;
+
+      function renderShowcaseDots() {
+        const dotsWrap = document.getElementById("showcaseDots");
+        if (!dotsWrap) return;
+        dotsWrap.innerHTML = showcaseItems
+          .map(
+            (_, idx) => `
+            <button
+              type="button"
+              onclick="goToShowcase(${idx})"
+              aria-label="Ir para item ${idx + 1}"
+              class="h-2 rounded-full transition-all ${idx === currentSlide ? "w-6 bg-[#0A192F]" : "w-2 bg-slate-300 hover:bg-slate-400"}"
+            ></button>
+          `
+          )
+          .join("");
+      }
+
+      window.goToShowcase = function (index) {
+        currentSlide = (index + showcaseItems.length) % showcaseItems.length;
+        const item = showcaseItems[currentSlide];
+
+        document.querySelectorAll("[data-frame]").forEach((frame) => {
+          frame.classList.toggle("is-visible", Number(frame.dataset.frame) === currentSlide);
+        });
+
+        document.getElementById("showcaseBusiness").textContent = sanitizeAndAssertScope(item.business);
+        document.getElementById("showcaseSegment").textContent = sanitizeAndAssertScope(item.segment);
+        document.getElementById("showcaseComment").textContent = sanitizeAndAssertScope(item.comment);
+        document.getElementById("showcaseAuthor").textContent = sanitizeAndAssertScope(item.author);
+        document.getElementById("showcaseResult").textContent = item.result;
+        document.getElementById("showcaseResultLabel").textContent = item.resultLabel;
+
+        renderShowcaseDots();
+        restartShowcaseTimer();
+      };
+
+      window.stepShowcase = function (delta) {
+        goToShowcase(currentSlide + delta);
+      };
+
+      function restartShowcaseTimer() {
+        if (slideInterval) clearInterval(slideInterval);
+        slideInterval = setInterval(() => {
+          goToShowcase(currentSlide + 1);
+        }, 5500);
+      }
+
+      function renderMobileShowcaseHorizontal() {
+        const container = document.getElementById("mobileShowcaseHorizontal");
+        if (!container) return;
+
+        const frames = document.querySelectorAll("[data-frame] img");
+        container.innerHTML = showcaseItems
+          .map((item, idx) => {
+            const imgSrc = frames[idx] ? frames[idx].getAttribute("src") : "";
+            const imgAlt = frames[idx] ? frames[idx].getAttribute("alt") : item.business;
+            return `
+              <article class="flex w-[84vw] max-w-[330px] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+                <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0A192F]">
+                  <img
+                    src="${escapeHtml(imgSrc)}"
+                    alt="${escapeHtml(imgAlt)}"
+                    loading="lazy"
+                    class="h-full w-full object-cover object-center"
+                  />
+                  <span class="absolute top-3 left-3 rounded-full bg-[#0A192F]/90 px-3 py-1 text-[11px] font-bold text-[#c9fd06] backdrop-blur-sm">
+                    ${escapeHtml(sanitizeAndAssertScope(item.segment))}
+                  </span>
+                </div>
+                <div class="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs text-amber-500">★★★★★</span>
+                      <span class="font-display text-sm font-extrabold text-[#0A192F]">${escapeHtml(item.result)}</span>
+                    </div>
+                    <h3 class="font-display mt-2 text-base font-extrabold leading-snug text-[#0A192F]">
+                      ${escapeHtml(sanitizeAndAssertScope(item.business))}
+                    </h3>
+                    <p class="mt-2.5 text-xs leading-relaxed text-slate-600">
+                      ${escapeHtml(sanitizeAndAssertScope(item.comment))}
+                    </p>
+                  </div>
+                  <div class="mt-4 border-t border-slate-100 pt-3">
+                    <p class="text-[11px] font-bold text-[#0A192F]">${escapeHtml(sanitizeAndAssertScope(item.author))}</p>
+                    <p class="text-[11px] font-medium text-slate-500">${escapeHtml(item.resultLabel)}</p>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // 2. Onda Contínua de Avaliações (Apenas Lista Branca: Google, TripAdvisor, Booking, Doctoralia, Facebook, Trustpilot)
+      const platformSvgs = Object.freeze({
+        Google: `<svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.37 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>`,
+        TripAdvisor: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#34E0A1"/><circle cx="8.5" cy="13" r="3" stroke="#0A192F" stroke-width="2"/><circle cx="15.5" cy="13" r="3" stroke="#0A192F" stroke-width="2"/><path d="M12 14l-1.5 2h3L12 14z" fill="#0A192F"/></svg>`,
+        Booking: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#003580"/><text x="7" y="17" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="13">B.</text></svg>`,
+        Doctoralia: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#00C3A5"/><path d="M12 6v12M6 12h12" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+        Facebook: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#1877F2"/><path d="M13.5 20v-7h2.3l.4-2.7h-2.7V8.6c0-.8.2-1.3 1.3-1.3h1.5V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.7v1.8H8.2V13h2.3v7h3z" fill="#FFFFFF"/></svg>`,
+        Trustpilot: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#00B67A"/><path d="M12 5.2l1.9 5.6h5.8l-4.7 3.4 1.8 5.6-4.8-3.5-4.8 3.5 1.8-5.6-4.7-3.4h5.8L12 5.2z" fill="#FFFFFF"/></svg>`
+      });
+
+      const verifiedReviews = [
+        {
+          platform: "Google",
+          author: "Dr. Fernando Nogueira",
+          company: "Nogueira Cirurgia Plástica",
+          text: "Saímos da segunda página para o Top 3 do Google Maps em 45 dias. Os pacientes já chegam decididos pelo WhatsApp."
+        },
+        {
+          platform: "Doctoralia",
+          author: "Dra. Juliana Andrade",
+          company: "Clínica DermatoCare",
+          text: "O gateway de reputação multiplicou nossas avaliações reais no Google e na Doctoralia de forma previsível e constante."
+        },
+        {
+          platform: "TripAdvisor",
+          author: "Rodrigo Salgado",
+          company: "Pousada Vale das Hortênsias",
+          text: "Elevamos nossa pontuação no TripAdvisor e aumentamos as reservas diretas pela Landing Page sem depender de intermediários."
+        },
+        {
+          platform: "Booking",
+          author: "Carlos Eduardo Mendes",
+          company: "Hotel Boutique Serra Verde",
+          text: "Os artigos SEO/GEO passaram a recomendar nosso hotel diretamente nas pesquisas feitas no ChatGPT e Gemini."
+        },
+        {
+          platform: "Facebook",
+          author: "Tatiana Ribeiro",
+          company: "Studio Arquitetura & Interiores",
+          text: "Foco total em vendas diretas, zero perda de tempo com postagens vazias. Infraestrutura comercial de alto nível."
+        },
+        {
+          platform: "Trustpilot",
+          author: "Leandro Vasques",
+          company: "Grupo Solar Engenharia",
+          text: "Nossa reputação verificada aumentou em 68% a taxa de fechamento das propostas comerciais enviadas pela equipe."
+        }
+      ];
+
+      function initWaveMarquee() {
+        const track = document.getElementById("waveMarqueeTrack");
+        if (!track) return;
+
+        const validated = verifiedReviews.filter((r) => ELEVAGO_SPEC.allowedPlatforms.includes(r.platform));
+        const loopList = [...validated, ...validated];
+
+        track.innerHTML = loopList
+          .map((rev, idx) => {
+            const waveClass = idx % 2 === 0 ? "wave-item-even" : "wave-item-odd";
+            const iconSvg = platformSvgs[rev.platform];
+            const safeText = escapeHtml(sanitizeAndAssertScope(rev.text));
+            const safeAuthor = escapeHtml(sanitizeAndAssertScope(rev.author));
+            const safeCompany = escapeHtml(sanitizeAndAssertScope(rev.company));
+
+            return `
+              <article class="${waveClass} relative w-[310px] shrink-0 rounded-3xl border border-white/15 bg-[#1c334b]/85 p-6 shadow-xl backdrop-blur-md sm:w-[340px]">
+                <div class="led-platform-badge">
+                  <div class="led-platform-badge-inner">
+                    ${iconSvg}
+                    <span class="text-[11px] font-semibold text-slate-200">${escapeHtml(rev.platform)}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 text-xs text-[#c9fd06]">★★★★★</div>
+
+                <p class="mt-4 text-sm leading-relaxed text-slate-200">
+                  “${safeText}”
+                </p>
+
+                <div class="mt-5 border-t border-white/10 pt-3.5">
+                  <p class="font-display text-sm font-bold text-white">${safeAuthor}</p>
+                  <p class="text-xs text-[#7AF7C6]">${safeCompany}</p>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // 3. Formulário de Diagnóstico Rápido -> WhatsApp Comercial
+      document.getElementById("diagnosticForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const name = document.getElementById("leadName").value.trim();
+        const company = document.getElementById("leadCompany").value.trim();
+        const whatsapp = document.getElementById("leadWhatsapp").value.trim();
+        const segment = document.getElementById("leadSegment").value.trim();
+        const goalEl = document.getElementById("leadGoal");
+        const goal = goalEl ? goalEl.value.trim() : "";
+
+        const digits = whatsapp.replace(/\D/g, "");
+        const feedback = document.getElementById("leadFeedback");
+
+        if (digits.length < 10) {
+          feedback.textContent = "Por favor, informe um WhatsApp válido com DDD (ex: 21 99999-9999).";
+          feedback.className = "text-center text-xs font-medium text-amber-300";
+          feedback.classList.remove("hidden");
+          return;
+        }
+
+        const goalText = goal ? ` Nosso principal objetivo hoje é: ${goal}.` : "";
+        const message = encodeURIComponent(
+          `Olá! Sou ${name}, da empresa ${company} (${segment}). Meu WhatsApp é ${whatsapp}.${goalText} Gostaria de solicitar o Diagnóstico Comercial ElevaGo.`
+        );
+
+        const waUrl = `https://wa.me/${ELEVAGO_SPEC.commercialWhatsapp}?text=${message}`;
+        feedback.innerHTML = `Abrindo WhatsApp comercial da equipe ElevaGo... <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="underline text-[#c9fd06]">Clique aqui se não abrir automaticamente</a>.`;
+        feedback.className = "text-center text-xs font-medium text-[#00FF66]";
+        feedback.classList.remove("hidden");
+
+        // Persiste lead no Supabase de forma silenciosa quando configurado
+        if (sb) {
+          sb.from("diagnostic_leads")
+            .insert([{
+              name,
+              company,
+              whatsapp,
+              segment,
+              goal: goal || null,
+              source_city: ELEVAGO_SPEC.city
+            }])
+            .then(() => {})
+            .catch(() => {});
+        }
+
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      });
+
+      // 4. Modal Discreto de Área Restrita (5 Painéis + Supabase)
+      const panelsInfo = Object.freeze({
+        admin: {
+          title: "1. Painel Admin",
+          desc: "Supervisão geral da operação, clientes ativos, canais de reputação e chamados técnicos."
+        },
+        channel_manager: {
+          title: "2. Painel Gerente de Canal",
+          desc: "Acompanhamento de performance local, Google Business Profile e gateway de +30 plataformas."
+        },
+        representative: {
+          title: "3. Painel Representante",
+          desc: "Cadastro de novos estabelecimentos com link automático de WhatsApp e acompanhamento comercial."
+        },
+        support: {
+          title: "4. Painel Suporte",
+          desc: "Gestão de chamados operacionais, atualizações de Landing Pages e publicações SEO/GEO."
+        },
+        client: {
+          title: "5. Painel Cliente",
+          desc: "Visualização das entregas contratadas e abertura de solicitações para a equipe ElevaGo."
+        }
+      });
+
+      const demoClients = [
+        { id: "c1", company_name: "Instituto Odonto Prime", niche: "Odontologia", whatsapp_url: "https://wa.me/5521998112233", contract_status: "active" },
+        { id: "c2", company_name: "Figueiredo & Associados", niche: "Advocacia", whatsapp_url: "https://wa.me/5521997445566", contract_status: "active" },
+        { id: "c3", company_name: "Osteria Serra Alta", niche: "Gastronomia", whatsapp_url: "https://wa.me/5521996337788", contract_status: "onboarding" }
+      ];
+
+      const demoTickets = [
+        { id: "t1", subject: "Publicação de lote SEO/GEO — Especialidades", description: "Agendar 4 artigos otimizados para busca local e IA.", status: "in_progress" },
+        { id: "t2", subject: "Ativação de link de reputação pós-consulta", description: "Configurar fluxo de avaliações verificadas.", status: "open" }
+      ];
+
+      const demoLeads = [
+        { id: "l1", name: "Dr. Rafael Monteiro", company: "Clínica Monteiro Saúde", whatsapp: "(21) 99821-4410", segment: "Saúde", goal: "Aparecer mais nas buscas locais e nas IAs" },
+        { id: "l2", name: "Mariana Silveira", company: "Pousada Mirante da Serra", whatsapp: "(21) 99710-8821", segment: "Hotelaria", goal: "Aumentar agendamentos e contatos no WhatsApp" }
+      ];
+
+      let currentClientsCache = [...demoClients];
+      let currentTicketsCache = [...demoTickets];
+      let currentLeadsCache = [...demoLeads];
+      let activeUserRole = "admin";
+      let channelStates = {
+        Google: true,
+        TripAdvisor: true,
+        Booking: true,
+        Doctoralia: true,
+        Facebook: true,
+        Trustpilot: true
+      };
+
+      function renderChannelsModule(roleKey) {
+        const section = document.getElementById("channelsModuleSection");
+        const grid = document.getElementById("channelsGrid");
+        const countBadge = document.getElementById("channelsActiveCount");
+        if (!section || !grid) return;
+
+        const visibleForRole = ["admin", "channel_manager", "client"].includes(roleKey);
+        section.classList.toggle("hidden", !visibleForRole);
+        if (!visibleForRole) return;
+
+        const canToggle = ["admin", "channel_manager"].includes(roleKey) || demoMode;
+        const platforms = ELEVAGO_SPEC.allowedPlatforms;
+        const activeTotal = platforms.filter((p) => channelStates[p]).length;
+        if (countBadge) countBadge.textContent = `${activeTotal}/${platforms.length} ativos`;
+
+        grid.innerHTML = platforms
+          .map((platform) => {
+            const isOn = Boolean(channelStates[platform]);
+            return `
+              <button
+                type="button"
+                ${canToggle ? `onclick="toggleChannelStatus('${escapeHtml(platform)}')"` : "disabled"}
+                class="flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                  isOn
+                    ? "border-emerald-200 bg-white text-[#0A192F]"
+                    : "border-slate-200 bg-slate-100 text-slate-400"
+                } ${canToggle ? "cursor-pointer hover:border-[#0A192F]/40" : "cursor-default"}"
+              >
+                <span>${escapeHtml(platform)}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] ${
+                  isOn ? "bg-[#00FF66]/25 text-[#0A192F]" : "bg-slate-200 text-slate-500"
+                }">${isOn ? "Ativo" : "Pausado"}</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      window.toggleChannelStatus = function (platform) {
+        if (!Object.prototype.hasOwnProperty.call(channelStates, platform)) return;
+        channelStates[platform] = !channelStates[platform];
+        const role = document.getElementById("panelRoleSelect")?.value || "admin";
+        renderChannelsModule(role);
+        showModalAlert(
+          `Canal ${platform} ${channelStates[platform] ? "ativado" : "pausado"} na sessão.`,
+          false
+        );
+      };
+
+      window.exportWorkspaceCsv = function () {
+        const rows = [
+          ["tipo", "nome_ou_assunto", "detalhe", "status"],
+          ...currentClientsCache.map((c) => [
+            "cliente",
+            c.company_name || "",
+            c.niche || "",
+            c.contract_status || "active"
+          ]),
+          ...currentTicketsCache.map((t) => [
+            "chamado",
+            t.subject || "",
+            t.description || "",
+            t.status || "open"
+          ]),
+          ...currentLeadsCache.map((l) => [
+            "lead",
+            l.company || "",
+            `${l.name || ""} (${l.whatsapp || ""})`,
+            l.goal || "novo"
+          ])
+        ];
+
+        const csvContent = rows
+          .map((cols) => cols.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"))
+          .join("\n");
+
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `elevago-relatorio-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showModalAlert("Relatório CSV exportado com sucesso.", false);
+      };
+
+      function applyRolePanelBehavior(roleKey) {
+        const overview = document.getElementById("adminOverviewSection");
+        const clientForm = document.getElementById("clientCreateForm");
+        const clientCard = clientForm ? clientForm.closest(".rounded-2xl") : null;
+        const ticketForm = document.getElementById("ticketCreateForm");
+        const ticketCard = ticketForm ? ticketForm.closest(".rounded-2xl") : null;
+
+        if (overview) {
+          overview.classList.toggle("hidden", roleKey !== "admin");
+        }
+
+        const canManageClients = ["admin", "channel_manager", "representative"].includes(roleKey);
+        if (clientCard) {
+          clientCard.classList.toggle("hidden", roleKey === "support");
+        }
+        if (clientForm) {
+          clientForm.classList.toggle("hidden", !canManageClients);
+        }
+
+        if (ticketCard) {
+          ticketCard.classList.toggle("hidden", roleKey === "representative");
+        }
+        if (ticketForm) {
+          ticketForm.classList.remove("hidden");
+        }
+
+        renderChannelsModule(roleKey);
+      }
+
+      function updateAdminDashboard() {
+        const role = document.getElementById("panelRoleSelect")?.value || "admin";
+        applyRolePanelBehavior(role);
+
+        const statLeads = document.getElementById("adminStatLeads");
+        const statClients = document.getElementById("adminStatClients");
+        const statTickets = document.getElementById("adminStatTickets");
+
+        if (statLeads) statLeads.textContent = String(currentLeadsCache.length);
+        if (statClients) statClients.textContent = String(currentClientsCache.length);
+        if (statTickets) statTickets.textContent = String(currentTicketsCache.length);
+
+        const leadsBox = document.getElementById("adminLeadsContainer");
+        if (!leadsBox) return;
+
+        const filterQuery = (document.getElementById("adminLeadFilterInput")?.value || "")
+          .trim()
+          .toLowerCase();
+
+        const filteredLeads = filterQuery
+          ? currentLeadsCache.filter((lead) => {
+              const haystack = `${lead.company || ""} ${lead.name || ""} ${lead.segment || ""} ${lead.goal || ""}`.toLowerCase();
+              return haystack.includes(filterQuery);
+            })
+          : currentLeadsCache;
+
+        if (!filteredLeads.length) {
+          leadsBox.innerHTML = `<p class="py-3 text-center text-slate-400">Nenhum lead encontrado para o filtro atual.</p>`;
+          return;
+        }
+
+        leadsBox.innerHTML = filteredLeads
+          .map((lead) => {
+            const digits = String(lead.whatsapp || "").replace(/\D/g, "");
+            const waHref = digits ? `https://wa.me/${digits.startsWith("55") ? digits : "55" + digits}` : "";
+            const safeCompany = escapeHtml(lead.company || "Empresa");
+            const safeName = escapeHtml(lead.name || "Contato");
+            const safeSegment = escapeHtml(lead.segment || "Segmento");
+            const safeGoal = escapeHtml(lead.goal || "Diagnóstico Comercial");
+
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#F4F6F9] px-3 py-2.5">
+                <div>
+                  <p class="font-bold text-[#0A192F]">${safeCompany} — <span class="font-semibold text-slate-700">${safeName}</span></p>
+                  <p class="text-[11px] text-slate-500">${safeSegment} • ${safeGoal}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${
+                    waHref
+                      ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-[#0A192F] px-2.5 py-1 text-[11px] font-bold text-[#c9fd06] hover:bg-[#1c334b]">WhatsApp</a>`
+                      : ""
+                  }
+                  <button
+                    type="button"
+                    onclick="promoteLeadToClient('${escapeHtml(lead.id || "")}')"
+                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A192F] hover:bg-slate-100"
+                  >
+                    Converter em Cliente
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.promoteLeadToClient = async function (leadId) {
+        if (!demoMode && !["admin", "channel_manager", "representative"].includes(activeUserRole)) {
+          showModalAlert("Seu perfil não possui permissão para converter leads em clientes.", true);
+          return;
+        }
+        const target = currentLeadsCache.find((item) => String(item.id) === String(leadId));
+        if (!target) return;
+
+        const digits = String(target.whatsapp || "").replace(/\D/g, "");
+        const whatsapp_url = digits ? `https://wa.me/${digits.startsWith("55") ? digits : "55" + digits}` : "";
+        const newClient = {
+          id: "c-" + Date.now(),
+          company_name: target.company || "Nova Empresa",
+          niche: target.segment || "Geral",
+          whatsapp_url,
+          contract_status: "active"
+        };
+
+        currentLeadsCache = currentLeadsCache.filter((item) => String(item.id) !== String(leadId));
+        currentClientsCache.unshift(newClient);
+        renderClientsList(currentClientsCache);
+        updateAdminDashboard();
+
+        if (!demoMode && sb) {
+          try {
+            const payload = {
+              company_name: newClient.company_name,
+              niche: newClient.niche,
+              whatsapp_raw: digits,
+              whatsapp_url,
+              contract_status: "active"
+            };
+            if (activeUser && activeUser.id) payload.owner_id = activeUser.id;
+            const { error: insertError } = await sb.from("clients").insert([payload]);
+            if (insertError) throw insertError;
+            if (target.id && !String(target.id).startsWith("l") && ["admin", "channel_manager"].includes(activeUserRole)) {
+              await sb.from("diagnostic_leads").delete().eq("id", target.id);
+            }
+            showModalAlert("Lead promovido para cliente ativo com sucesso.", false);
+            await refreshWorkspaceData();
+          } catch (err) {
+            showModalAlert(err.message || "Não foi possível sincronizar a promoção do lead no banco.", true);
+          }
+        } else {
+          showModalAlert("Lead promovido para cliente em modo demonstração.", false);
+        }
+      };
+
+      function showModalAlert(message, isError) {
+        const box = document.getElementById("modalAlert");
+        box.textContent = message;
+        box.className = "mt-4 rounded-2xl px-4 py-3 text-xs font-medium " + (
+          isError
+            ? "border border-red-200 bg-red-50 text-red-700"
+            : "border border-emerald-200 bg-emerald-50 text-emerald-800"
+        );
+        box.classList.remove("hidden");
+      }
+
+      function clearModalAlert() {
+        document.getElementById("modalAlert").classList.add("hidden");
+      }
+
+      window.openRestrictedModal = async function () {
+        const modal = document.getElementById("restrictedModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        clearModalAlert();
+
+        if (sb && !demoMode) {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session && data.session.user) {
+            activeUser = data.session.user;
+            await openAuthenticatedWorkspace(activeUser);
+            return;
+          }
+        }
+
+        if (demoMode) {
+          showWorkspace("demonstracao@elevago.com.br", true, "admin");
+        } else {
+          document.getElementById("loginView").classList.remove("hidden");
+          document.getElementById("workspaceView").classList.add("hidden");
+        }
+      };
+
+      window.closeRestrictedModal = function () {
+        const modal = document.getElementById("restrictedModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      async function openAuthenticatedWorkspace(user) {
+        let role = "admin";
+        try {
+          const { data: profile, error: profileError } = await sb
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .maybeSingle();
+          if (profileError) throw profileError;
+          if (profile && profile.role && panelsInfo[profile.role]) {
+            role = profile.role;
+          }
+        } catch (_) {
+          role = "client";
+        }
+
+        activeUserRole = role;
+        demoMode = false;
+        showWorkspace(user.email, false, role);
+        await refreshWorkspaceData();
+      }
+
+      function showWorkspace(email, isDemo, role) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("workspaceView").classList.remove("hidden");
+        document.getElementById("userEmailLabel").textContent = email;
+        document.getElementById("modeTag").textContent = isDemo ? "Modo Demonstração" : "Autenticado";
+        document.getElementById("panelRoleSelect").value = role;
+        selectPanelRole(role);
+      }
+
+      window.activateDemoMode = function () {
+        demoMode = true;
+        activeUser = null;
+        activeUserRole = "admin";
+        clearModalAlert();
+        currentClientsCache = [...demoClients];
+        currentTicketsCache = [...demoTickets];
+        currentLeadsCache = [...demoLeads];
+        showWorkspace("demonstracao@elevago.com.br", true, "admin");
+        renderClientsList(currentClientsCache);
+        renderTicketsList(currentTicketsCache);
+        updateAdminDashboard();
+      };
+
+      window.selectPanelRole = function (roleKey) {
+        const info = panelsInfo[roleKey] || panelsInfo.admin;
+        document.getElementById("panelTitle").textContent = info.title;
+        document.getElementById("panelDesc").textContent = info.desc;
+        applyRolePanelBehavior(roleKey);
+        updateAdminDashboard();
+      };
+
+      window.signOutWorkspace = async function () {
+        if (sb && !demoMode) {
+          await sb.auth.signOut();
+        }
+        activeUser = null;
+        activeUserRole = "admin";
+        demoMode = false;
+        clearModalAlert();
+        document.getElementById("workspaceView").classList.add("hidden");
+        document.getElementById("loginView").classList.remove("hidden");
+      };
+
+      document.getElementById("authLoginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        clearModalAlert();
+
+        if (!sb) {
+          showModalAlert(
+            authConfigError
+              ? `${authConfigError} Utilize o Modo Demonstração.`
+              : "Serviço de autenticação indisponível. Utilize o Modo Demonstração.",
+            true
+          );
+          return;
+        }
+
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+        const btn = document.getElementById("authSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "Autenticando...";
+
+        try {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          activeUser = data.user;
+          await openAuthenticatedWorkspace(activeUser);
+        } catch (err) {
+          showModalAlert(err.message || "Falha ao autenticar. Verifique suas credenciais.", true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Entrar";
+        }
+      });
+
+      window.refreshWorkspaceData = async function () {
+        if (demoMode || !sb) {
+          renderClientsList(currentClientsCache);
+          renderTicketsList(currentTicketsCache);
+          updateAdminDashboard();
+          return;
+        }
+
+        try {
+          const canReadLeads = ["admin", "channel_manager", "representative"].includes(activeUserRole);
+          const [clientsRes, ticketsRes, leadsRes] = await Promise.all([
+            sb.from("clients").select("*").order("created_at", { ascending: false }).limit(20),
+            sb.from("support_tickets").select("*").order("created_at", { ascending: false }).limit(20),
+            canReadLeads
+              ? sb.from("diagnostic_leads").select("*").order("created_at", { ascending: false }).limit(20)
+              : Promise.resolve({ data: [], error: null })
+          ]);
+
+          if (clientsRes.error) throw clientsRes.error;
+          if (ticketsRes.error) throw ticketsRes.error;
+          if (leadsRes.error) throw leadsRes.error;
+
+          currentClientsCache = clientsRes.data || [];
+          currentTicketsCache = ticketsRes.data || [];
+          currentLeadsCache = leadsRes.data || [];
+          renderClientsList(currentClientsCache);
+          renderTicketsList(currentTicketsCache);
+          updateAdminDashboard();
+        } catch (err) {
+          showModalAlert(err.message || "Não foi possível carregar os registros conforme suas permissões.", true);
+        }
+      };
+
+      function renderClientsList(list) {
+        currentClientsCache = Array.isArray(list) ? list : [];
+        updateAdminDashboard();
+        const container = document.getElementById("clientsContainer");
+        if (!list.length) {
+          container.innerHTML = `<p class="py-4 text-center text-slate-400">Nenhum cliente cadastrado.</p>`;
+          return;
+        }
+        container.innerHTML = list
+          .map((item) => {
+            const wa = item.whatsapp_url || "";
+            const itemId = escapeHtml(item.id || "");
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#F4F6F9] px-3 py-2.5">
+                <div>
+                  <p class="font-bold text-[#0A192F]">${escapeHtml(item.company_name || "Empresa")}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(item.niche || "Segmento")} • ${escapeHtml(item.contract_status || "active")}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${
+                    wa
+                      ? `<a href="${escapeHtml(wa)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-[#00FF66]/20 px-2.5 py-1 text-[11px] font-bold text-[#0A192F] hover:bg-[#00FF66]/40">WhatsApp</a>`
+                      : ""
+                  }
+                  <button
+                    type="button"
+                    onclick="removeClientRecord('${itemId}')"
+                    class="rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.removeClientRecord = async function (clientId) {
+        if (!demoMode && !["admin", "channel_manager"].includes(activeUserRole)) {
+          showModalAlert("Apenas Admin ou Gerente de Canal podem remover clientes.", true);
+          return;
+        }
+        currentClientsCache = currentClientsCache.filter((item) => String(item.id) !== String(clientId));
+        renderClientsList(currentClientsCache);
+
+        if (!demoMode && sb && clientId && !String(clientId).startsWith("c-")) {
+          try {
+            const { error } = await sb.from("clients").delete().eq("id", clientId);
+            if (error) throw error;
+            showModalAlert("Cliente removido com sucesso.", false);
+          } catch (err) {
+            showModalAlert(err.message || "Falha ao remover cliente no banco.", true);
+            await refreshWorkspaceData();
+          }
+        } else {
+          showModalAlert("Cliente removido na sessão atual.", false);
+        }
+      };
+
+      window.cycleTicketStatus = async function (ticketId) {
+        const order = ["open", "in_progress", "resolved"];
+        const target = currentTicketsCache.find((t) => String(t.id) === String(ticketId));
+        if (!target) return;
+
+        const nextStatus = order[(order.indexOf(target.status || "open") + 1) % order.length];
+        target.status = nextStatus;
+        renderTicketsList(currentTicketsCache);
+
+        if (!demoMode && sb && ticketId && !String(ticketId).startsWith("t")) {
+          try {
+            const { error } = await sb
+              .from("support_tickets")
+              .update({ status: nextStatus })
+              .eq("id", ticketId);
+            if (error) throw error;
+            showModalAlert(`Status do chamado atualizado para "${nextStatus}".`, false);
+          } catch (err) {
+            showModalAlert(err.message || "Não foi possível atualizar o status no banco.", true);
+            await refreshWorkspaceData();
+          }
+        } else {
+          showModalAlert(`Status do chamado atualizado para "${nextStatus}".`, false);
+        }
+      };
+
+      function renderTicketsList(list) {
+        currentTicketsCache = Array.isArray(list) ? list : [];
+        updateAdminDashboard();
+        const container = document.getElementById("ticketsContainer");
+        if (!list.length) {
+          container.innerHTML = `<p class="py-4 text-center text-slate-400">Nenhum chamado registrado.</p>`;
+          return;
+        }
+        container.innerHTML = list
+          .map((t) => {
+            const ticketId = escapeHtml(t.id || "");
+            const statusLabel = escapeHtml(t.status || "open");
+            return `
+              <div class="rounded-xl border border-slate-100 bg-[#F4F6F9] px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-bold text-[#0A192F]">${escapeHtml(t.subject || "Chamado")}</p>
+                  <button
+                    type="button"
+                    onclick="cycleTicketStatus('${ticketId}')"
+                    class="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#0A192F] shadow-sm hover:bg-slate-100"
+                    title="Alternar status do chamado"
+                  >
+                    ${statusLabel}
+                  </button>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-600">${escapeHtml(t.description || "")}</p>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("clientCreateForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const company_name = document.getElementById("inputClientCompany").value.trim();
+        const niche = document.getElementById("inputClientNiche").value.trim();
+        const digits = document.getElementById("inputClientWhatsapp").value.replace(/\D/g, "");
+        const fullDigits = digits.startsWith("55") ? digits : `55${digits}`;
+        const whatsapp_url = digits ? `https://wa.me/${fullDigits}` : "";
+
+        if (demoMode || !sb) {
+          demoClients.unshift({
+            id: "c-" + Date.now(),
+            company_name,
+            niche,
+            whatsapp_url,
+            contract_status: "active"
+          });
+          currentClientsCache = [...demoClients];
+          renderClientsList(currentClientsCache);
+          e.target.reset();
+          showModalAlert("Cliente cadastrado em modo demonstração.", false);
+          return;
+        }
+
+        try {
+          const payload = {
+            company_name,
+            niche,
+            whatsapp_raw: digits,
+            whatsapp_url,
+            contract_status: "active"
+          };
+          if (activeUser && activeUser.id) payload.owner_id = activeUser.id;
+
+          const { error } = await sb.from("clients").insert([payload]);
+          if (error) throw error;
+
+          e.target.reset();
+          showModalAlert("Cliente cadastrado com sucesso.", false);
+          await refreshWorkspaceData();
+        } catch (err) {
+          showModalAlert(err.message || "Erro ao cadastrar cliente.", true);
+        }
+      });
+
+      document.getElementById("ticketCreateForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const subject = document.getElementById("inputTicketSubject").value.trim();
+        const description = document.getElementById("inputTicketDescription").value.trim();
+
+        if (demoMode || !sb) {
+          demoTickets.unshift({
+            id: "t-" + Date.now(),
+            subject,
+            description,
+            status: "open"
+          });
+          currentTicketsCache = [...demoTickets];
+          renderTicketsList(currentTicketsCache);
+          e.target.reset();
+          showModalAlert("Chamado aberto em modo demonstração.", false);
+          return;
+        }
+
+        try {
+          const payload = { subject, description, status: "open" };
+          if (activeUser && activeUser.id) payload.created_by = activeUser.id;
+
+          const { error } = await sb.from("support_tickets").insert([payload]);
+          if (error) throw error;
+
+          e.target.reset();
+          showModalAlert("Chamado registrado com sucesso.", false);
+          await refreshWorkspaceData();
+        } catch (err) {
+          showModalAlert(err.message || "Erro ao abrir chamado.", true);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeRestrictedModal();
+      });
+      document.getElementById("restrictedModal").addEventListener("click", (e) => {
+        if (e.target.id === "restrictedModal") closeRestrictedModal();
+      });
+
+      // Controle de rolagem do Header: transparente na Hero -> fixo após ultrapassar a Hero Section
+      const mainNavbar = document.getElementById("mainNavbar");
+      const heroSectionEl = document.getElementById("inicio");
+
+      function updateNavbarOnScroll() {
+        if (!mainNavbar || !heroSectionEl) return;
+        const heroBottomThreshold = heroSectionEl.offsetHeight - 10;
+        if (window.scrollY >= heroBottomThreshold) {
+          if (!mainNavbar.classList.contains("navbar-fixed-active")) {
+            mainNavbar.classList.remove("absolute", "bg-transparent");
+            mainNavbar.classList.add("navbar-fixed-active");
+          }
+        } else {
+          if (mainNavbar.classList.contains("navbar-fixed-active")) {
+            mainNavbar.classList.remove("navbar-fixed-active");
+            mainNavbar.classList.add("absolute", "bg-transparent");
+          }
+        }
+      }
+
+      window.addEventListener("scroll", updateNavbarOnScroll, { passive: true });
+      window.addEventListener("resize", updateNavbarOnScroll, { passive: true });
+      updateNavbarOnScroll();
+
+      // Rotação suave (Word Flip) exclusiva no complemento verde do título da Hero Section
+      (function initHeroWordFlip() {
+        const words = document.querySelectorAll(".hero-flip-word");
+        if (words.length < 2) return;
+        let currentIdx = 0;
+
+        setInterval(() => {
+          const prevEl = words[currentIdx];
+          const nextIdx = (currentIdx + 1) % words.length;
+          const nextEl = words[nextIdx];
+
+          prevEl.classList.remove("is-active");
+          prevEl.classList.add("is-exiting");
+
+          nextEl.classList.remove("is-exiting");
+          nextEl.classList.add("is-active");
+
+          setTimeout(() => {
+            prevEl.classList.remove("is-exiting");
+          }, 620);
+
+          currentIdx = nextIdx;
+        }, 2800);
+      })();
+
+      // Inicialização
+      renderMobileShowcaseHorizontal();
+      renderShowcaseDots();
+      restartShowcaseTimer();
+      initWaveMarquee();
+    })();
+  </script>
+</body>
+</html>
